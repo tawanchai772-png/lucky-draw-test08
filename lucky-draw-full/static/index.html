@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบสุ่มจับรางวัลปีใหม่ | New Year Lucky Draw</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body class="theme-light-modern">
+  <!-- ==================== WELCOME LANDING SCREEN ==================== -->
+  <div id="welcomeMode" class="welcome-screen">
+    <div class="welcome-container">
+      <section class="welcome-hero">
+        <div class="welcome-pill">✨ NEW YEAR LUCKY DRAW SYSTEM</div>
+        <img id="welcomeLogo" class="welcome-logo hidden" src="" alt="Logo" />
+        <h1 id="welcomeEventName" class="welcome-title">งานเลี้ยงสังสรรค์ปีใหม่ ประจำปี 2569</h1>
+        <p id="welcomeOrgName" class="welcome-sub">ระบบสุ่มจับรางวัลสำหรับองค์กร รองรับจอโปรเจกเตอร์และรีโมทมือถือแบบเรียลไทม์</p>
+
+        <div class="welcome-stats">
+          <span class="welcome-stat-chip">👥 ผู้เข้าร่วม <strong id="welcomeStatPart">0</strong> คน</span>
+          <span class="welcome-stat-chip">🎁 รายการรางวัล <strong id="welcomeStatPrize">0</strong> รายการ</span>
+          <span class="welcome-stat-chip">🏆 แจกไปแล้ว <strong id="welcomeStatWon">0</strong> รางวัล</span>
+        </div>
+
+        <div class="welcome-actions">
+          <button type="button" class="btn btn-gold btn-lg" onclick="enterSystemFromWelcome('admin')">
+            🚀 เริ่มต้นใช้งานระบบ (จัดการข้อมูล)
+          </button>
+          <button type="button" class="btn btn-red btn-lg" onclick="enterSystemFromWelcome('presentation')">
+            🎬 เข้าสู่หน้าจอโปรเจกเตอร์ทันที
+          </button>
+          <button type="button" class="btn btn-scan-lens btn-lg" onclick="openQrScannerModal()">
+            📷 สแกน QR เชื่อมต่อมือถือ
+          </button>
+          <button type="button" class="btn btn-remote-ctrl btn-lg" onclick="openRemoteQrModal()">
+            📱 รีโมทมือถือ (QR Code)
+          </button>
+        </div>
+      </section>
+
+      <section class="welcome-guide-grid">
+        <div class="welcome-guide-card step-import">
+          <div class="welcome-guide-icon">📥</div>
+          <div class="welcome-guide-title">1. นำเข้ารายชื่อ & รูปภาพ</div>
+          <div class="welcome-guide-desc">นำเข้าจาก Excel, CSV หรือเชื่อม Google Sheets พร้อมอัปเดตรูปภาพจาก Google Drive อัตโนมัติ</div>
+        </div>
+        <div class="welcome-guide-card step-prize">
+          <div class="welcome-guide-icon">🎁</div>
+          <div class="welcome-guide-title">2. ตั้งค่ารางวัล & โควตา</div>
+          <div class="welcome-guide-desc">แยกรางวัลใหญ่ (Grand Prize) และรางวัลทั่วไป ตั้งจำนวนสูงสุดไว้ล่วงหน้า เพิ่มจำนวนได้ที่หลังบ้านเท่านั้น</div>
+        </div>
+        <div class="welcome-guide-card step-remote">
+          <div class="welcome-guide-icon">📱</div>
+          <div class="welcome-guide-title">3. รีโมทกดสุ่มผ่านมือถือ</div>
+          <div class="welcome-guide-desc">สแกน QR Code จากหน้าจอหลักเพื่อเปิดปุ่ม START บนมือถือ กดปุ๊บจอใหญ่หมุนพร้อมกันทันที</div>
+        </div>
+        <div class="welcome-guide-card step-stage">
+          <div class="welcome-guide-icon">🎬</div>
+          <div class="welcome-guide-title">4. จับรางวัล & ประกาศผล</div>
+          <div class="welcome-guide-desc">โชว์รายชื่อผู้โชคดีฝั่งซ้าย-ขวา พร้อมเอฟเฟกต์พลุ ระบบจับใหม่กรณีไม่อยู่ และส่งออกประวัติเป็น Excel</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN MODE ==================== -->
+  <div id="adminMode" class="hidden">
+    <header class="topbar">
+      <div class="brand-wrap" onclick="switchMode('welcome')" title="คลิกเพื่อกลับหน้าแรก">
+        <img id="adminLogo" class="brand-logo hidden" src="" alt="Logo" />
+        <div>
+          <div id="adminEventName" class="brand-title">งานเลี้ยงสังสรรค์ปีใหม่</div>
+          <div id="adminOrgName" class="brand-sub">องค์กรของคุณ</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="saveStatusBadge" class="save-badge">บันทึกอัตโนมัติพร้อมใช้งาน ✓</span>
+        <div class="topbar-group">
+          <button class="btn btn-outline btn-sm" onclick="switchMode('welcome')">🏠 หน้าแรก</button>
+          <button class="btn btn-outline btn-sm" onclick="downloadBackup()">💾 สำรอง</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📂 กู้คืน
+            <input type="file" id="restoreFileInput" accept=".json" class="hidden" onchange="restoreBackup(event)" />
+          </label>
+        </div>
+        <div class="topbar-group">
+          <button class="btn btn-scan-lens btn-sm" onclick="openQrScannerModal()">📷 สแกน QR</button>
+          <button class="btn btn-remote-ctrl btn-sm" onclick="openRemoteQrModal()">📱 รีโมทมือถือ</button>
+        </div>
+        <button class="btn btn-gold" onclick="switchMode('presentation')">
+          🎬 หน้าจอโปรเจกเตอร์
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-container">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="import" onclick="switchTab('import')">📥 1. นำเข้าข้อมูล</button>
+        <button class="tab-btn" data-tab="participants" onclick="switchTab('participants')">👥 2. ผู้เข้าร่วม (<span id="tabParticipantCount">0</span>)</button>
+        <button class="tab-btn" data-tab="prizes" onclick="switchTab('prizes')">🎁 3. จัดการรางวัล (<span id="tabPrizeCount">0</span>)</button>
+        <button class="tab-btn" data-tab="history" onclick="switchTab('history')">🏆 4. ประวัติรางวัล (<span id="tabWinnerCount">0</span>)</button>
+        <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ 5. ตั้งค่าระบบ</button>
+      </nav>
+
+      <!-- TAB 1: PARTICIPANTS -->
+      <section id="tab-participants" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">จัดการรายชื่อผู้เข้าร่วมทั้งหมด</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;">แสดงข้อมูลทุกคอลัมน์จากไฟล์ต้นฉบับ พร้อมระบบตรวจสอบรหัสพนักงานซ้ำ</p>
+          </div>
+          <div class="toolbar">
+            <input id="participantSearch" class="input" type="search" placeholder="🔍 ค้นหาชื่อ, รหัสพนักงาน, แผนก..." oninput="loadParticipants()" />
+            <button class="btn btn-outline btn-sm" onclick="deduplicateParticipants()">🧹 ลบรายชื่อซ้ำ</button>
+            <button class="btn btn-red btn-sm" onclick="openClearParticipantsModal()">🗑️ ลบรายชื่อทั้งหมด</button>
+            <button class="btn btn-gold" onclick="openParticipantModal()">+ เพิ่มผู้เข้าร่วม</button>
+          </div>
+        </div>
+        <div id="participantsEmptyState" class="hidden" style="text-align:center;padding:42px 20px;color:var(--text-muted);border:1px dashed var(--border);border-radius:12px;">
+          ยังไม่มีรายชื่อผู้เข้าร่วม — กด <strong>+ เพิ่มผู้เข้าร่วม</strong> หรือนำเข้าจาก <strong>Excel / CSV / Google Sheets</strong>
+        </div>
+        <div id="participantsTableWrap" class="table-wrap">
+          <table>
+            <thead id="participantsThead"></thead>
+            <tbody id="participantsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: IMPORT -->
+      <section id="tab-import" class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">นำเข้ารายชื่อและรูปภาพจาก Excel / CSV / Google Sheets</h2>
+          <button class="btn btn-red btn-sm" onclick="openClearParticipantsModal()">🗑️ ล้างรายชื่อเดิมทั้งหมด</button>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:22px;">
+          <div class="panel" style="padding:18px;">
+            <h3 style="color:var(--gold-bright);margin-bottom:10px;">1. อัปโหลดไฟล์จากเครื่อง (.xlsx / .csv)</h3>
+            <input type="file" id="importFileInput" accept=".xlsx,.csv" class="input" style="width:100%;margin-bottom:10px;" />
+            <button class="btn btn-gold" onclick="previewFileImport()">อ่านไฟล์และแสดงตัวอย่าง</button>
+          </div>
+
+          <div class="panel" style="padding:18px;">
+            <h3 style="color:var(--gold-bright);margin-bottom:10px;">2. นำเข้าจาก Google Sheets</h3>
+            <input type="url" id="googleSheetsUrl" class="input" style="width:100%;margin-bottom:10px;" placeholder="วางลิงก์ Google Sheets (ตั้งค่า Anyone with the link can view)" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              <button class="btn btn-gold" onclick="previewSheetsImport()">ดึงข้อมูลจาก Google Sheets</button>
+              <button class="btn btn-outline btn-sm" onclick="syncSheetsNow()">⚡ ซิงก์เดี๋ยวนี้</button>
+            </div>
+            <div style="padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,0.03);">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:0.88rem;">
+                  <input type="checkbox" id="gsAutoSyncToggle" onchange="toggleGsAutoSync()" style="width:17px;height:17px;accent-color:#f5c451;" />
+                  <span>🔄 ซิงก์อัตโนมัติแบบเรียลไทม์ (Auto-Sync)</span>
+                </label>
+                <select id="gsSyncInterval" onchange="toggleGsAutoSync()" style="padding:4px 8px;border-radius:8px;font-size:0.82rem;">
+                  <option value="10">ทุก 10 วินาที</option>
+                  <option value="15" selected>ทุก 15 วินาที</option>
+                  <option value="30">ทุก 30 วินาที</option>
+                  <option value="60">ทุก 1 นาที</option>
+                </select>
+              </div>
+              <div id="gsSyncStatusText" style="font-size:0.8rem;color:var(--text-muted);margin-top:6px;">
+                ปิดอยู่ — เปิดเพื่อดึงรายชื่อใหม่จาก Google Sheets เข้ากองสุ่มอัตโนมัติ
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="importMappingSection" class="hidden">
+          <h3 style="color:var(--gold-bright);margin-bottom:12px;">กำหนดคอลัมน์ข้อมูล (Column Mapping)</h3>
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="form-group">
+              <label>คอลัมน์ ชื่อ-นามสกุล *</label>
+              <select id="mapFullName"></select>
+            </div>
+            <div class="form-group">
+              <label>คอลัมน์ รหัสพนักงาน (ใช้ตรวจซ้ำ)</label>
+              <select id="mapEmpId"></select>
+            </div>
+            <div class="form-group">
+              <label>คอลัมน์ ตำแหน่ง</label>
+              <select id="mapPosition"></select>
+            </div>
+            <div class="form-group">
+              <label>คอลัมน์ แผนก</label>
+              <select id="mapDepartment"></select>
+            </div>
+            <div class="form-group">
+              <label>คอลัมน์ URL รูปภาพ</label>
+              <select id="mapPhotoUrl"></select>
+            </div>
+            <div class="form-group">
+              <label>กรณีพบรหัสพนักงานซ้ำ</label>
+              <select id="duplicateMode">
+                <option value="skip">ข้ามรายชื่อที่ซ้ำ (Skip)</option>
+                <option value="update">อัปเดตข้อมูลเดิม (Update)</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:16px;">
+            <p style="color:var(--text-muted);margin-bottom:8px;">ตัวอย่างข้อมูล (<span id="importTotalCount">0</span> รายการ — ระบบจะเก็บข้อมูลทุกคอลัมน์ไว้ครบถ้วน)</p>
+            <div class="table-wrap" style="max-height:260px;">
+              <table>
+                <thead id="importPreviewThead"></thead>
+                <tbody id="importPreviewTbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <label style="display:flex;align-items:center;gap:8px;margin-bottom:12px;cursor:pointer;font-size:0.9rem;">
+            <input type="checkbox" id="importReplaceAll" style="width:17px;height:17px;accent-color:#ef4444;" />
+            <span>🗑️ ล้างรายชื่อเดิมทั้งหมดก่อนนำเข้าไฟล์นี้ (แทนที่รายชื่อเก่าทั้งหมด)</span>
+          </label>
+          <button class="btn btn-gold btn-lg" onclick="commitImport()">✓ ยืนยันนำเข้าข้อมูลและบันทึกลงฐานข้อมูล</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: PRIZES -->
+      <section id="tab-prizes" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">รายการรางวัล (ธรรมดา &amp; รางวัลใหญ่)</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;">ผู้ที่ได้รับรางวัลแล้วจะไม่สามารถรับรางวัลอื่นได้อีก จนกว่าจะล้างประวัติการสุ่ม</p>
+          </div>
+          <div class="toolbar">
+            <button class="btn btn-red btn-sm" onclick="openClearPrizesModal()">🗑️ ล้างรายการรางวัล</button>
+            <button class="btn btn-gold" onclick="openPrizeModal()">+ เพิ่มรายการรางวัล</button>
+          </div>
+        </div>
+        <div id="adminPrizeGrid" class="prize-grid"></div>
+      </section>
+
+      <!-- TAB 4: HISTORY & CLEAR -->
+      <section id="tab-history" class="panel hidden">
+        <div class="panel-header">
+          <h2 class="panel-title">ประวัติผู้ได้รับรางวัล</h2>
+          <div class="toolbar">
+            <input id="historySearch" class="input" type="search" placeholder="🔍 ค้นหาผู้ชนะ / รางวัล..." oninput="renderWinnersTable()" />
+            <select id="historyFilterType" onchange="renderWinnersTable()">
+              <option value="">ทุกประเภท / ทุกสถานะ</option>
+              <option value="normal">รางวัลธรรมดา</option>
+              <option value="grand">รางวัลใหญ่ (Grand Prize)</option>
+              <option value="pending">🎉 ถูกรางวัล (รอรับ)</option>
+              <option value="received">✅ รับแล้ว</option>
+              <option value="not_received">❌ ยังไม่ได้รับ</option>
+              <option value="absent">ไม่อยู่ / สละสิทธิ์</option>
+            </select>
+            <a class="btn btn-gold btn-sm" href="/api/winners/export" download>📊 ส่งออก Excel (.xlsx)</a>
+            <button class="btn btn-red btn-sm" onclick="openClearHistoryModal()">🗑️ ล้างประวัติการสุ่ม</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ลำดับ</th>
+                <th>รูปภาพ</th>
+                <th>ชื่อรางวัล</th>
+                <th>ประเภท</th>
+                <th>สถานะ</th>
+                <th>รหัสพนักงาน</th>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ตำแหน่ง</th>
+                <th>แผนก</th>
+                <th>วันเวลาที่ได้รับรางวัล</th>
+                <th>จัดการ / สถานะการรับของรางวัล</th>
+              </tr>
+            </thead>
+            <tbody id="historyTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: SETTINGS -->
+      <section id="tab-settings" class="panel hidden">
+        <div class="panel-header">
+          <h2 class="panel-title">ตั้งค่าระบบและรูปแบบงานปีใหม่</h2>
+          <button class="btn btn-gold" onclick="saveSettings()">💾 บันทึกการตั้งค่า</button>
+        </div>
+        <div class="manual-entry-card">
+          <div>
+            <div class="manual-entry-title">📖 คู่มือการใช้งานระบบ</div>
+            <div class="manual-entry-desc">อธิบายการใช้งานตั้งแต่ต้นจนจบ สำหรับผู้ใช้งานครั้งแรก — ตั้งแต่นำเข้ารายชื่อ ตั้งค่ารางวัล เชื่อมมือถือ สุ่มรางวัล จนถึงติดตามสถานะการรับของรางวัล</div>
+          </div>
+          <button class="btn btn-gold" onclick="openModal('manualModal')">เปิดคู่มือ</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>ชื่อกิจกรรม</label>
+            <input id="setEventName" class="input" type="text" />
+          </div>
+          <div class="form-group">
+            <label>ชื่อองค์กร</label>
+            <input id="setOrgName" class="input" type="text" />
+          </div>
+          <div class="form-group">
+            <label>ธีมสีหลัก</label>
+            <select id="setThemeColor">
+              <option value="light-modern">สว่างทันสมัย (Modern Pearl &amp; Gold)</option>
+              <option value="gold-black">ทอง - ดำ (Premium Gold &amp; Black)</option>
+              <option value="red-gold">แดง - ทอง (Imperial Red &amp; Gold)</option>
+              <option value="midnight-champagne">น้ำเงินเข้ม - แชมเปญ (Midnight Champagne)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>ความเร็ว Animation เปลี่ยนการ์ด</label>
+            <select id="setAnimSpeed">
+              <option value="smooth">นุ่มนวล (Smooth)</option>
+              <option value="normal">ปกติ (Normal)</option>
+              <option value="fast">กระชับ (Fast)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>โลโก้องค์กร (อัปโหลดหรือใส่ URL)</label>
+            <div style="display:flex;gap:8px;">
+              <input id="setOrgLogo" class="input" style="flex:1;" placeholder="URL รูปภาพ หรืออัปโหลด" />
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                อัปโหลด
+                <input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="uploadBrandingImage(event, 'setOrgLogo')" />
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>ภาพพื้นหลังโปรเจกเตอร์ (อัปโหลดหรือใส่ URL)</label>
+            <div style="display:flex;gap:8px;">
+              <input id="setBgImage" class="input" style="flex:1;" placeholder="URL รูปภาพ หรืออัปโหลด" />
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+                อัปโหลด
+                <input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="uploadBrandingImage(event, 'setBgImage')" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-top:20px;">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="setSoundEnabled" /> 🔊 เปิดเสียงประกอบและเสียงประกาศผู้โชคดี
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="setFireworksEnabled" /> 🎆 เปิดเอฟเฟกต์พลุ (Fireworks)
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="setConfettiEnabled" /> 🎊 เปิดเอฟเฟกต์กระดาษโปรย (Confetti)
+          </label>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <input type="checkbox" id="setShowPhotos" /> 🖼️ แสดงรูปภาพผู้เข้าร่วมระหว่างสุ่ม
+          </label>
+        </div>
+        <div style="margin-top:18px;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,0.03);">
+          <div style="font-weight:700;color:var(--gold-bright);margin-bottom:6px;">🏷️ คอลัมน์ที่แสดงใต้ชื่อบนจอสุ่ม / หน้าประกาศผล</div>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:10px;">
+            เลือกคอลัมน์ที่ต้องการให้แสดงใต้ชื่อผู้โชคดี (หากไม่เลือก ระบบจะแสดง ตำแหน่ง • แผนก เฉพาะที่มีข้อมูลโดยไม่ขึ้นเครื่องหมาย -)
+          </p>
+          <div id="displayColumnsList" style="display:flex;gap:12px;flex-wrap:wrap;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== PRESENTATION MODE (PROJECTOR) ==================== -->
+  <div id="presentationMode" class="presentation-screen hidden">
+    <canvas id="presSparkleCanvas"></canvas>
+    <header class="pres-header">
+      <div class="pres-brand" onclick="switchMode('welcome')" title="คลิกเพื่อกลับหน้าแรก">
+        <img id="presLogo" class="pres-logo hidden" src="" alt="Logo" />
+        <div>
+          <div id="presEventName" class="pres-event-name">งานเลี้ยงสังสรรค์ปีใหม่</div>
+          <div id="presOrgName" class="pres-org-name">องค์กรของคุณ</div>
+        </div>
+      </div>
+      <div class="pres-controls">
+        <button class="btn btn-outline btn-sm" onclick="switchMode('welcome')">🏠 หน้าแรก</button>
+        <button class="btn btn-scan-lens btn-sm" onclick="openQrScannerModal()">📷 สแกน QR (กล้อง)</button>
+        <button class="btn btn-remote-ctrl btn-sm" onclick="openRemoteQrModal()">📱 กดสุ่มมือถือ (Remote)</button>
+        <button id="presSoundBtn" class="btn btn-outline btn-sm" onclick="toggleSoundQuick()">🔊 เสียง: เปิด</button>
+        <button class="btn btn-outline btn-sm" onclick="toggleFullscreen()">⛶ เต็มหน้าจอ</button>
+        <button class="btn btn-outline btn-sm" onclick="switchMode('admin')">⚙️ โหมดผู้ดูแล</button>
+      </div>
+    </header>
+
+    <div class="pres-stage">
+      <div class="pres-select-layout">
+        <aside class="pres-winners-side grand-side">
+          <div class="pres-side-title">
+            <span>👑 ผู้โชคดีรางวัลใหญ่</span>
+            <span id="presGrandWinCount" class="badge badge-red">0</span>
+          </div>
+          <div id="presGrandWinnersList" class="pres-side-list"></div>
+        </aside>
+        <div class="pres-center-col" style="width:100%;">
+          <!-- Stage A: Select Prize -->
+          <div id="presPrizeSelectView" style="width:100%;">
+            <h2 style="text-align:center;color:var(--gold-bright);font-size:clamp(1.4rem,2.6vw,2.2rem);margin-bottom:24px;">
+              ✨ เลือกรายการรางวัลที่ต้องการสุ่ม ✨
+            </h2>
+            <div id="presPrizeGrid" class="prize-grid"></div>
+          </div>
+
+          <!-- Stage B: Dynamic Lucky Draw Animation -->
+      <div id="presDrawView" class="draw-spotlight-card hidden">
+        <div id="drawPrizeBanner" class="draw-prize-banner">🎁 รางวัล</div>
+<div id="drawPhaseLabel" style="color:var(--gold-bright);font-size:1.1rem;font-weight:700;margin-bottom:16px;">
+          กดปุ่ม START เพื่อเริ่มสุ่มรายชื่อ
+        </div>
+
+        <div id="drawPersonWrap" class="draw-person-wrap">
+          <img id="drawAvatar" class="draw-avatar-xl" src="/static/default-avatar.svg" onerror="this.src='/static/default-avatar.svg'" alt="Participant" />
+          <div id="drawFullName" class="draw-name-xl waiting-remote">⏳ กำลังรอผู้สุ่ม...</div>
+          <div id="drawRole" class="draw-role-lg">ตำแหน่ง • แผนก</div>
+          <div id="drawMetaChips" class="draw-meta-chips"></div>
+        </div>
+
+        <div id="drawBatchWrap" style="margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label for="drawBatchInput" style="font-weight:700;color:var(--gold-bright);">จำนวนสุ่มรอบนี้:</label>
+            <input id="drawBatchInput" class="input" type="number" min="1" value="1" style="width:96px;text-align:center;font-weight:700;font-size:1.05rem;" />
+            <span id="drawBatchMaxHint" style="font-size:0.86rem;color:var(--text-muted);"></span>
+          </div>
+          <div id="drawBatchAutoExpandNote" class="hidden" style="font-size:0.84rem;color:#fbbf24;font-weight:600;"></div>
+        </div>
+        <div style="margin-top:24px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+          <button id="btnStartDraw" class="btn btn-gold btn-lg" onclick="startLuckyDraw()">🚀 START เริ่มสุ่มรางวัล</button>
+          <button id="btnStopAndPick" class="btn btn-red btn-lg hidden" onclick="cancelLuckyDrawMidway()">🛑 หยุด / ยกเลิกกลางคัน (ไม่บันทึกผล)</button>
+          <button id="btnBackToPrizes" class="btn btn-outline btn-lg" onclick="backToPrizeSelect()">← กลับหน้ารายการรางวัล</button>
+        </div>
+        <div id="drawNoQuotaWarning" class="hidden" style="margin-top:14px;color:#ef4444;font-weight:700;font-size:0.98rem;">🔒 รางวัลนี้สุ่มครบจำนวนสูงสุดแล้ว — การเพิ่มจำนวนรางวัลทำได้ที่หลังบ้าน (โหมดผู้ดูแล) เท่านั้น</div>
+          </div>
+        </div>
+        <aside class="pres-winners-side normal-side">
+          <div class="pres-side-title">
+            <span>🎁 ผู้โชคดีได้รับรางวัล</span>
+            <span id="presNormalWinCount" class="badge badge-gold">0</span>
+          </div>
+          <div id="presNormalWinnersList" class="pres-side-list"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== WINNER ANNOUNCEMENT OVERLAY ==================== -->
+  <div id="winnerOverlay" class="winner-overlay hidden">
+    <div id="grandRays" class="grand-rays hidden"></div>
+    <canvas id="fxCanvas"></canvas>
+    <div class="winner-content">
+      <div class="congrats-title">CONGRATULATIONS!</div>
+      <div id="winPrizeName" class="winner-prize-label">🎁 ชื่อรางวัล</div>
+      <div id="winSingleWrap">
+        <img id="winAvatar" class="draw-avatar-xl" src="/static/default-avatar.svg" onerror="this.src='/static/default-avatar.svg'" alt="Winner" />
+        <div id="winFullName" class="draw-name-xl">ชื่อผู้โชคดี</div>
+        <div id="winRole" class="draw-role-lg">ตำแหน่ง • แผนก</div>
+        <div id="winMetaChips" class="draw-meta-chips"></div>
+      </div>
+      <div id="winMultiRow" class="winners-row hidden"></div>
+
+      <div class="winner-actions">
+        <button id="btnSingleRedraw" class="btn btn-red btn-lg" onclick="openAbsentSelector()">🔄 ไม่อยู่ / จับใหม่</button>
+        <button id="btnNextDraw" class="btn btn-gold btn-lg" onclick="nextDrawFromWinner()">🎲 สุ่มรางวัลถัดไป</button>
+        <button class="btn btn-outline btn-lg" onclick="closeWinnerToPrizes()">🎁 กลับหน้ารายการรางวัล</button>
+        <button class="btn btn-outline btn-lg" onclick="closeWinnerToHistory()">🏆 ดูประวัติผู้ได้รับรางวัล</button>
+        <button class="btn btn-outline btn-lg" onclick="closeWinnerToWelcome()">🏠 กลับหน้าแรก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- User Manual Modal -->
+  <div id="manualModal" class="modal-backdrop hidden">
+    <div class="modal-box manual-box">
+      <div class="modal-header">
+        <h3 class="modal-title">📖 คู่มือการใช้งานระบบสุ่มจับรางวัลปีใหม่</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('manualModal')">✕</button>
+      </div>
+      <div class="manual-body">
+
+        <div class="manual-flow">
+          <span>① เตรียมรายชื่อ</span><i>→</i><span>② ตั้งรางวัล</span><i>→</i><span>③ ตั้งค่าหน้าตา</span><i>→</i><span>④ เปิดจอโปรเจกเตอร์</span><i>→</i><span>⑤ เชื่อมมือถือ</span><i>→</i><span>⑥ สุ่มรางวัล</span><i>→</i><span>⑦ ติดตามการรับของ</span><i>→</i><span>⑧ สำรองข้อมูล</span>
+        </div>
+
+        <details class="manual-sec" open>
+          <summary>เริ่มต้น: ระบบนี้ทำอะไรได้ และมีกี่หน้าจอ</summary>
+          <p>ระบบมี <b>3 หน้าจอ</b> ที่ทำงานร่วมกัน:</p>
+          <ul>
+            <li><b>หลังบ้าน (โหมดผู้ดูแล)</b> — ใช้เตรียมข้อมูลทั้งหมด มี 5 แท็บ: นำเข้าข้อมูล, ผู้เข้าร่วม, จัดการรางวัล, ประวัติรางวัล, ตั้งค่าระบบ</li>
+            <li><b>หน้าจอโปรเจกเตอร์</b> — จอใหญ่ที่ทุกคนในงานมองเห็น ใช้เลือกรางวัล แสดงการหมุนสุ่ม และประกาศผู้โชคดี</li>
+            <li><b>รีโมทมือถือ</b> — ใช้มือถือกดปุ่ม START แทนการกดที่คอมพิวเตอร์ จอใหญ่จะหมุนพร้อมกันทันที</li>
+          </ul>
+          <p>จากหน้าแรก กด <b>🚀 เริ่มต้นใช้งานระบบ</b> เพื่อเข้าหลังบ้าน หรือกด <b>🎬 เข้าสู่หน้าจอโปรเจกเตอร์ทันที</b> เมื่อเตรียมข้อมูลเสร็จแล้ว ระบบบันทึกข้อมูลลงฐานข้อมูลอัตโนมัติทุกครั้ง ไม่ต้องกดบันทึกเอง (ยกเว้นหน้า "ตั้งค่าระบบ")</p>
+        </details>
+
+        <details class="manual-sec">
+          <summary>ขั้นที่ 1 — นำเข้ารายชื่อผู้เข้าร่วม (แท็บ "1. นำเข้าข้อมูล")</summary>
+          <ol>
+            <li>เลือกวิธีนำเข้าอย่างใดอย่างหนึ่ง:
+              <ul>
+                <li><b>อัปโหลดไฟล์</b> .xlsx หรือ .csv จากเครื่อง แล้วกด "อ่านไฟล์และแสดงตัวอย่าง"</li>
+                <li><b>Google Sheets</b> — วางลิงก์ชีต (ต้องตั้งแชร์เป็น "Anyone with the link can view") แล้วกด "ดึงข้อมูลจาก Google Sheets"</li>
+              </ul>
+            </li>
+            <li>ตรวจ <b>Column Mapping</b>: เลือกว่าคอลัมน์ไหนคือ ชื่อ-นามสกุล (จำเป็น), รหัสพนักงาน, ตำแหน่ง, แผนก และ URL รูปภาพ ระบบเดาให้อัตโนมัติ แต่ควรตรวจอีกครั้ง</li>
+            <li>เลือกว่าถ้าพบ <b>รหัสพนักงานซ้ำ</b> จะ "ข้าม" หรือ "อัปเดตข้อมูลเดิม"</li>
+            <li>หากต้องการเริ่มใหม่ทั้งหมด ติ๊ก "ล้างรายชื่อเดิมทั้งหมดก่อนนำเข้า"</li>
+            <li>กด <b>✓ ยืนยันนำเข้าข้อมูลและบันทึกลงฐานข้อมูล</b></li>
+          </ol>
+          <p class="manual-tip">💡 รูปภาพ: ใส่ลิงก์รูปจาก Google Drive ได้ (ตั้งแชร์เป็น Anyone with the link) ระบบจะดาวน์โหลดมาเก็บและย่อขนาดให้เอง</p>
+          <p class="manual-tip">💡 ถ้ารายชื่อจาก Google Sheets เปลี่ยนบ่อย ให้เปิด <b>"ซิงก์อัตโนมัติ (Auto-Sync)"</b> ระบบจะดึงรายชื่อใหม่เข้ากองสุ่มให้เป็นระยะ</p>
+        </details>
+
+        <details class="manual-sec">
+          <summary>ขั้นที่ 2 — ตรวจสอบรายชื่อ (แท็บ "2. ผู้เข้าร่วม")</summary>
+          <ul>
+            <li>ดูรายชื่อทั้งหมด ค้นหาด้วยชื่อ รหัส หรือแผนก</li>
+            <li><b>+ เพิ่มผู้เข้าร่วม</b> เพิ่มทีละคน พร้อมอัปโหลดรูป · ปุ่มแก้ไข/ลบ อยู่ท้ายแถวของแต่ละคน</li>
+            <li><b>🧹 ลบรายชื่อซ้ำ</b> ช่วยกำจัดรายชื่อที่ซ้ำกัน เพื่อไม่ให้ใครมีสิทธิ์ถูกสุ่มมากกว่าหนึ่งครั้ง</li>
+          </ul>
+          <p class="manual-tip">💡 กติกาของระบบ: คนที่ได้รางวัลแล้วจะ <b>ไม่ถูกสุ่มซ้ำ</b> ในรางวัลอื่นอีก จนกว่าจะลบประวัติของเขาออก</p>
+        </details>
+
+        <details class="manual-sec">
+          <summary>ขั้นที่ 3 — ตั้งค่ารางวัลและจำนวนสูงสุด (แท็บ "3. จัดการรางวัล")</summary>
+          <ol>
+            <li>กด <b>+ เพิ่มรายการรางวัล</b> ใส่ชื่อรางวัล เลือกประเภท <b>รางวัลธรรมดา</b> หรือ <b>รางวัลใหญ่ (Grand Prize)</b> กำหนดจำนวนผู้ได้รับรางวัล และใส่รูปรางวัล (ไม่บังคับ)</li>
+            <li>รางวัลใหญ่และรางวัลธรรมดา <b>ตั้งจำนวนและแก้ไขได้เหมือนกันทุกอย่าง</b></li>
+            <li>จะเพิ่ม/ลดจำนวนภายหลัง ให้กดปุ่ม <b>แก้ไข</b> ที่การ์ดรางวัล แล้วใช้ปุ่ม ➖ / ➕ ปรับจำนวน (ลดต่ำกว่าจำนวนที่แจกไปแล้วไม่ได้)</li>
+          </ol>
+          <div class="manual-warn">
+            🔒 <b>กฎสำคัญ — จำนวนสูงสุดถูกล็อก</b><br>
+            เมื่อสุ่มครบจำนวนที่ตั้งไว้แล้ว ทั้ง <b>หน้าจอโปรเจกเตอร์และมือถือจะสุ่มเพิ่มไม่ได้อีก</b> (ปุ่มจะเปลี่ยนเป็น "สุ่มครบจำนวนแล้ว") และช่อง "จำนวนสุ่มรอบนี้" ใส่ได้ไม่เกินจำนวนคงเหลือ ถ้ามีของรางวัลเพิ่ม ต้องมาเพิ่มจำนวนที่ <b>หลังบ้านเท่านั้น</b> ตัวเลขบนจอโปรเจกเตอร์และมือถือจะอัปเดตเองทันที
+          </div>
+        </details>
+
+        <details class="manual-sec">
+          <summary>ขั้นที่ 4 — ตั้งค่าหน้าตาและเสียง (แท็บ "5. ตั้งค่าระบบ")</summary>
+          <ul>
+            <li>ชื่อกิจกรรม / ชื่อองค์กร / โลโก้ / ภาพพื้นหลังโปรเจกเตอร์ / ธีมสี</li>
+            <li>เปิด-ปิดเสียง พลุ กระดาษโปรย และการแสดงรูปภาพระหว่างสุ่ม</li>
+            <li>เลือก <b>คอลัมน์ที่แสดงใต้ชื่อ</b> ผู้โชคดี (เช่น แผนก ตำแหน่ง)</li>
+          </ul>
+          <p>เมื่อแก้เสร็จต้องกด <b>💾 บันทึกการตั้งค่า</b> ด้วย</p>
+        </details>
+
+        <details class="manual-sec">
+          <summary>ขั้นที่ 5 — เปิดหน้าจอโปรเจกเตอร์</summary>
+          <ol>
+            <li>ต่อคอมพิวเตอร์เข้ากับโปรเจกเตอร์ แล้วกด <b>🎬 หน้าจอโปรเจกเตอร์</b> (มุมขวาบนของหลังบ้าน)</li>
+            <li>กด <b>⛶ เต็มหน้าจอ</b> เพื่อความสวยงาม</li>
+            <li>ด้านซ้ายคือรายชื่อ <b>ผู้โชคดีรางวัลใหญ่</b> ด้านขวาคือ <b>ผู้โชคดีรางวัลธรรมดา</b> ที่ยังไม่ได้รับของรางวัล</li>
+            <li>เมื่อหลังบ้านกด "✅ รับแล้ว" หรือ "ลบ" รายชื่อนั้นจะ <b>หายไปจากทั้งซ้ายและขวาทันที</b> โดยไม่ต้องรีเฟรช</li>
+          </ol>
+        </details>
+
+        <details class="manual-sec">
+          <summary>ขั้นที่ 6 — เชื่อมต่อมือถือเป็นรีโมท</summary>
+          <ol>
+            <li>กดปุ่ม <b>📱 รีโมทมือถือ</b> จะมี QR Code และลิงก์ปรากฏ</li>
+            <li>ใช้มือถือสแกน QR (หรือกดปุ่ม <b>📷 สแกน QR</b>) แล้วเปิดลิงก์</li>
+            <li>มือถือจะขึ้น "🟢 เชื่อมต่อจอหลักแล้ว" และปุ่ม START บนจอใหญ่จะปลดล็อก</li>
+          </ol>
+          <p class="manual-tip">💡 ถ้ารันระบบบนคอมพิวเตอร์ (127.0.0.1) มือถือจะเปิดลิงก์นี้ไม่ได้ ให้ใช้ Wi-Fi เดียวกันแล้วเข้าด้วย IP ของคอมพิวเตอร์ (เช่น http://192.168.1.20:8080) หรือนำระบบขึ้นออนไลน์ตาม README</p>
+        </details>
+
+        <details class="manual-sec">
+          <summary>ขั้นที่ 7 — สุ่มรางวัล</summary>
+          <ol>
+            <li>บนจอโปรเจกเตอร์ กดเลือกรางวัลที่ต้องการ (รางวัลที่สุ่มครบแล้วจะกดไม่ได้)</li>
+            <li>ตั้ง <b>"จำนวนสุ่มรอบนี้"</b> เช่น รางวัลมี 10 ชิ้น จะสุ่มทีเดียว 10 คน หรือทีละ 1–2 คนก็ได้ (ใส่ได้ไม่เกินจำนวนคงเหลือ)</li>
+            <li>กด <b>🚀 START</b> ที่มือถือ (หรือที่จอ เมื่อมือถือเชื่อมต่อแล้ว) จอใหญ่และมือถือจะหมุนรายชื่อพร้อมกันราว 10 วินาที</li>
+            <li>ระบบประกาศผู้โชคดีพร้อมพลุ และบันทึกผลลงฐานข้อมูลทันที</li>
+            <li>ถ้าผู้โชคดี <b>ไม่อยู่ในงาน</b> กด <b>🔄 ไม่อยู่ / จับใหม่</b> (กรณีหลายคน ให้ติ๊กเลือกคนที่ไม่อยู่) ระบบจะตัดสิทธิ์และสุ่มคนใหม่แทนภายใต้จำนวนรางวัลเดิม</li>
+            <li>เลือก <b>🎲 สุ่มรางวัลถัดไป</b> เพื่อสุ่มต่อ หรือกลับไปหน้ารายการรางวัล เมื่อครบแล้วปุ่มจะขึ้นว่า "สุ่มครบจำนวนแล้ว"</li>
+          </ol>
+        </details>
+
+        <details class="manual-sec">
+          <summary>ขั้นที่ 8 — ติดตามการรับของรางวัล (แท็บ "4. ประวัติรางวัล")</summary>
+          <p>ทุกครั้งที่สุ่มได้ ระบบจะเพิ่มรายการในประวัติ โดยแต่ละแถวมีสถานะการรับของรางวัลดังนี้:</p>
+          <table class="manual-table">
+            <tr><td><span class="badge badge-gold">🎉 ถูกรางวัล (รอรับ)</span></td><td>สถานะเริ่มต้น ยังไม่ได้ทำเครื่องหมายอะไร</td></tr>
+            <tr><td><span class="badge badge-green">✅ รับแล้ว</span></td><td>กดปุ่ม "✅ รับแล้ว" — แถวเป็นสีเขียว และชื่อจะหายไปจากรายชื่อซ้าย/ขวาบนจอโปรเจกเตอร์ทันที</td></tr>
+            <tr><td><span class="badge badge-red">❌ ยังไม่ได้รับ</span></td><td>กดปุ่ม "❌ ยังไม่ได้รับ" (ยังไม่มารับ) — แถวเป็นสีแดง ชื่อยังแสดงบนจอ</td></tr>
+          </table>
+          <ul>
+            <li>กดปุ่มเดิมซ้ำอีกครั้งเพื่อ <b>ยกเลิกสถานะ</b> กลับเป็นรอรับ (กรณีกดผิด)</li>
+            <li><b>🗑️ ลบ</b> — ลบรายการนั้นออก คืนสิทธิ์ให้คนนั้นกลับเข้ากองสุ่ม และคืนโควตารางวัล ชื่อจะหายจากจอโปรเจกเตอร์ทันที</li>
+            <li>ใช้ช่องค้นหาและตัวกรองด้านบนเพื่อดูเฉพาะ "รับแล้ว" / "ยังไม่ได้รับ" / รางวัลใหญ่ ฯลฯ</li>
+            <li><b>📊 ส่งออก Excel</b> ได้ทุกเมื่อ ไฟล์จะมีคอลัมน์สถานะการรับของรางวัลด้วย</li>
+          </ul>
+        </details>
+
+        <details class="manual-sec">
+          <summary>สำรองข้อมูล กู้คืน และล้างข้อมูล</summary>
+          <ul>
+            <li><b>💾 สำรอง</b> (แถบบนของหลังบ้าน) ดาวน์โหลดไฟล์ .json เก็บรายชื่อ รางวัล ประวัติ และการตั้งค่า ควรทำก่อนวันงานและหลังจบงาน</li>
+            <li><b>📂 กู้คืน</b> นำไฟล์สำรองกลับเข้าระบบ (ข้อมูลปัจจุบันจะถูกแทนที่)</li>
+            <li>ปุ่ม "ล้าง…" ในแต่ละแท็บลบข้อมูลถาวร ใช้เมื่อต้องการเริ่มงานใหม่ ควรสำรองข้อมูลก่อนเสมอ</li>
+          </ul>
+        </details>
+
+        <details class="manual-sec">
+          <summary>รีเฟรชหน้าเว็บ และการแก้ปัญหาเบื้องต้น</summary>
+          <ul>
+            <li><b>กดรีเฟรชได้ปลอดภัย</b> — ระบบจะอยู่หน้าเดิม (หน้าไหนแท็บไหน หรือกำลังเลือกรางวัลไหนอยู่) จะกลับหน้าแรกเฉพาะเมื่อระบบเกิดข้อผิดพลาดเท่านั้น</li>
+            <li><b>ปุ่ม START บนจอกดไม่ได้</b> — ยังไม่มีมือถือเชื่อมต่อ หรือรางวัลนั้นสุ่มครบจำนวน/ไม่มีผู้มีสิทธิ์เหลือ</li>
+            <li><b>มือถือขึ้น "ขาดการเชื่อมต่อ"</b> — ตรวจว่ามือถือและเครื่องที่รันระบบอยู่เครือข่ายเดียวกัน แล้วเปิดลิงก์ใหม่</li>
+            <li><b>ต้องการสุ่มรางวัลเพิ่ม</b> — ไปที่แท็บ "3. จัดการรางวัล" → แก้ไข → เพิ่มจำนวน (ทำได้ที่หลังบ้านเท่านั้น)</li>
+            <li><b>ชื่อซ้ำ / รูปไม่ขึ้น</b> — ใช้ "🧹 ลบรายชื่อซ้ำ" และตรวจว่าลิงก์รูปแชร์เป็นสาธารณะ</li>
+          </ul>
+        </details>
+
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+        <button class="btn btn-gold" onclick="closeModal('manualModal')">ปิดคู่มือ</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Absent / Multi-Redraw Selection Modal -->
+  <div id="absentSelectModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 class="modal-title">🔄 เลือกผู้ที่ไม่อยู่ในงานเพื่อจับใหม่</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('absentSelectModal')">✕</button>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:12px;">
+        คลิกเลือกคนที่ไม่อยู่หน้างาน (เลือกได้หลายคน) จากนั้นกดยืนยันเพื่อหมุนสุ่มทดแทนเฉพาะจำนวนที่ขาด โดยหน้าจอจะแสดงเฉพาะผู้โชคดีชุดใหม่ที่เพิ่งจับได้
+      </p>
+      <div id="absentSelectList" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;margin-bottom:16px;" onchange="updateAbsentConfirmBtn()"></div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-outline" onclick="closeModal('absentSelectModal')">ยกเลิก</button>
+        <button id="btnConfirmAbsentRedraw" class="btn btn-red" disabled onclick="confirmBatchAbsentRedraw()">🎲 ยืนยันจับใหม่ (0 คน)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Participant Modal -->
+  <div id="participantModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="participantModalTitle" class="modal-title">เพิ่มผู้เข้าร่วม</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('participantModal')">✕</button>
+      </div>
+      <input type="hidden" id="editParticipantId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ชื่อ-นามสกุล *</label>
+          <input id="pFullName" class="input" type="text" placeholder="เช่น สมชาย ใจดี" />
+        </div>
+        <div class="form-group">
+          <label>รหัสพนักงาน (ห้ามซ้ำ)</label>
+          <input id="pEmpId" class="input" type="text" placeholder="เช่น EMP-001" />
+        </div>
+        <div class="form-group">
+          <label>ตำแหน่ง</label>
+          <input id="pPosition" class="input" type="text" placeholder="เช่น Software Engineer" />
+        </div>
+        <div class="form-group">
+          <label>แผนก</label>
+          <input id="pDepartment" class="input" type="text" placeholder="เช่น IT" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:14px;">
+        <label>รูปภาพโปรไฟล์ (URL หรือ อัปโหลดจากเครื่อง/มือถือ)</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="pPhotoPath" class="input" style="flex:1;" placeholder="วาง URL รูปภาพ หรือกดอัปโหลด" />
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📁 อัปโหลดรูป
+            <input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="uploadParticipantPhoto(event)" />
+          </label>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;">
+        <button class="btn btn-outline" onclick="closeModal('participantModal')">ยกเลิก</button>
+        <button class="btn btn-gold" onclick="saveParticipant()">💾 บันทึกข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prize Modal -->
+  <div id="prizeModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="prizeModalTitle" class="modal-title">เพิ่มรายการรางวัล</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('prizeModal')">✕</button>
+      </div>
+      <input type="hidden" id="editPrizeId" />
+      <div class="form-grid">
+        <div class="form-group">
+          <label>ชื่อรางวัล *</label>
+          <input id="prName" class="input" type="text" placeholder="เช่น iPhone 16 Pro Max" />
+        </div>
+        <div class="form-group">
+          <label>ประเภทรางวัล</label>
+          <select id="prType" onchange="onPrizeTypeChange()">
+            <option value="normal">รางวัลธรรมดา (Normal Lucky Draw)</option>
+            <option value="grand">รางวัลใหญ่ (Grand Prize)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>จำนวนผู้ได้รับรางวัล</label>
+          <input id="prQuantity" class="input" type="number" min="1" value="1" />
+        </div>
+        <div id="prQtyAdjustGroup" class="form-group hidden">
+          <label>แก้ไขเพิ่ม / ลดจำนวนรางวัล</label>
+          <div style="display:flex;gap:6px;align-items:center;width:100%;">
+            <button type="button" class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="stepPrizeQtyDelta(-1)">➖</button>
+            <input id="prQtyDelta" class="input" type="number" value="0" oninput="recalcPrizeQuantity()" style="flex:1;min-width:0;width:0;text-align:center;font-weight:700;" placeholder="0" />
+            <button type="button" class="btn btn-outline btn-sm" style="flex-shrink:0;" onclick="stepPrizeQtyDelta(1)">➕</button>
+          </div>
+          <small id="prQtyCalcHint" style="color:var(--text-muted);font-size:0.8rem;"></small>
+        </div>
+        <div id="prAddedQtyGroup" class="form-group hidden">
+          <label>รางวัลที่เพิ่มใหม่</label>
+          <input id="prAddedQty" class="input" type="text" readonly disabled value="0" style="font-weight:700;color:#4ade80;" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:14px;">
+        <label>รูปภาพประกอบรางวัล (URL หรือ อัปโหลด)</label>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="prImagePath" class="input" style="flex:1;" placeholder="วาง URL รูปภาพ หรือกดอัปโหลด" />
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            📁 อัปโหลดรูป
+            <input type="file" accept=".jpg,.jpeg,.png,.webp" class="hidden" onchange="uploadPrizePhoto(event)" />
+          </label>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:22px;">
+        <button class="btn btn-outline" onclick="closeModal('prizeModal')">ยกเลิก</button>
+        <button class="btn btn-gold" onclick="savePrize()">💾 บันทึกรางวัล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Participants Confirmation Modal -->
+  <div id="clearParticipantsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color:#ff8a96;">⚠️ ยืนยันการลบรายชื่อทั้งหมด</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('clearParticipantsModal')">✕</button>
+      </div>
+      <p style="margin-bottom:16px;line-height:1.6;">
+        ต้องการลบรายชื่อผู้เข้าร่วมทั้งหมดออกจากฐานข้อมูลหรือไม่?<br />
+        <span style="color:var(--text-muted);font-size:0.9rem;">(รายการรางวัลและการตั้งค่าระบบจะยังคงอยู่เหมือนเดิม)</span>
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-outline" onclick="closeModal('clearParticipantsModal')">ยกเลิก</button>
+        <button class="btn btn-red" onclick="confirmClearParticipants()">ยืนยันลบรายชื่อทั้งหมด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear Prizes Confirmation Modal -->
+  <div id="clearPrizesModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color:#ff8a96;">⚠️ ยืนยันการล้างรายการรางวัลทั้งหมด</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('clearPrizesModal')">✕</button>
+      </div>
+      <p style="margin-bottom:16px;line-height:1.6;">
+        ต้องการลบรายการรางวัลทั้งหมดออกจากฐานข้อมูลหรือไม่?<br />
+        <span style="color:var(--text-muted);font-size:0.9rem;">(รายชื่อผู้เข้าร่วม รูปภาพ และการตั้งค่าระบบจะยังคงอยู่เหมือนเดิม)</span>
+      </p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-outline" onclick="closeModal('clearPrizesModal')">ยกเลิก</button>
+        <button class="btn btn-red" onclick="confirmClearPrizes()">ยืนยันล้างรายการรางวัล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear History Confirmation Modal -->
+  <div id="clearHistoryModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color:#ff8a96;">⚠️ ยืนยันการล้างประวัติการสุ่ม</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('clearHistoryModal')">✕</button>
+      </div>
+      <p style="margin-bottom:14px;line-height:1.6;">
+        การล้างประวัติจะลบรายชื่อผู้ได้รับรางวัลที่เลือกออกและ <strong>คืนสิทธิ์การสุ่มให้ผู้เข้าร่วมทุกคนทันที</strong><br />
+        <span style="color:#4ade80;">✓ ระบบจะไม่ลบรายชื่อผู้เข้าร่วม รูปภาพ รายการรางวัล และการตั้งค่าระบบ</span>
+      </p>
+      <div class="form-group" style="margin-bottom:18px;">
+        <label>เลือกรายการที่ต้องการล้าง</label>
+        <select id="clearScopeSelect">
+          <option value="normal">ล้างเฉพาะประวัติรางวัลธรรมดา</option>
+          <option value="grand">ล้างเฉพาะประวัติรางวัลใหญ่ (Grand Prize)</option>
+          <option value="all">ล้างประวัติการสุ่มทั้งหมด (คืนสิทธิ์ทุกคน)</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-outline" onclick="closeModal('clearHistoryModal')">ยกเลิก</button>
+        <button class="btn btn-red" onclick="confirmClearHistory()">ยืนยันล้างประวัติ</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- ==================== MOBILE REMOTE CONTROLLER MODE ==================== -->
+  <div id="remoteControlMode" class="remote-screen hidden">
+    <header class="remote-header">
+      <div>
+        <div id="remoteEventName" class="remote-title" onclick="window.location.href='/'" style="cursor:pointer;" title="คลิกเพื่อกลับหน้าแรก">📱 รีโมทกดสุ่มรางวัล</div>
+        <div id="remoteOrgName" style="font-size:0.78rem;color:#94a3b8;">ควบคุมหน้าจอโปรเจกเตอร์แบบเรียลไทม์</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+        <span id="remoteConnPill" class="remote-conn-pill">🟢 เชื่อมต่อจอหลักแล้ว</span>
+        <a href="/" class="btn btn-outline btn-sm" style="text-decoration:none;background:rgba(255,255,255,0.08);color:#f8fafc;border-color:rgba(255,215,0,0.35);">🏠 หน้าแรก</a>
+      </div>
+    </header>
+
+    <div class="remote-card">
+      <!-- Waiting for projector to pick a prize -->
+      <div id="remoteIdleWrap">
+        <div style="font-size:3rem;margin-bottom:10px;">⏳</div>
+        <h2 style="font-size:1.3rem;margin-bottom:8px;color:#ffd700;">เชื่อมต่อสำเร็จ พร้อมควบคุม</h2>
+        <p style="color:#cbd5e1;font-size:0.95rem;line-height:1.5;">
+          กรุณาเลือกรายการรางวัลบนหน้าจอหลัก (โปรเจกเตอร์) จากนั้นปุ่มกดสุ่มจะปรากฏขึ้นที่นี่อัตโนมัติ
+        </p>
+      </div>
+
+      <!-- Ready to press START -->
+      <div id="remoteReadyWrap" class="hidden" style="width:100%;">
+        <div id="remotePrizePill" class="remote-prize-pill">🎁 รางวัล</div>
+        <div id="remotePrizeQuota" style="font-size:0.92rem;color:#cbd5e1;margin-bottom:8px;">คงเหลือ: -</div>
+        <div class="remote-qty-row">
+          <label for="remoteDrawCount" style="font-size:0.9rem;color:#ffd700;font-weight:700;">จำนวนสุ่มรอบนี้:</label>
+          <input id="remoteDrawCount" type="number" min="1" value="1" />
+          <button type="button" class="btn btn-outline btn-sm" onclick="confirmRemoteDrawCount()">✓ ยืนยัน</button>
+        </div>
+        <button id="remoteStartBtn" type="button" class="btn btn-gold remote-start-btn" onclick="startRemoteDraw()">
+          🚀 START กดสุ่มรางวัล
+        </button>
+        <div id="remoteNoQuotaMsg" class="hidden" style="margin-top:12px;color:#f87171;font-weight:700;font-size:0.9rem;">
+          🔒 รางวัลนี้สุ่มครบจำนวนสูงสุดแล้ว — เพิ่มจำนวนรางวัลได้ที่หลังบ้านเท่านั้น
+        </div>
+      </div>
+
+      <!-- Synchronized spinning preview -->
+      <div id="remoteSpinWrap" class="hidden" style="width:100%;">
+        <div id="remoteSpinPrize" class="remote-prize-pill">🎁 รางวัล</div>
+        <div id="remoteSpinPhase" style="color:#ffd700;font-weight:700;font-size:0.95rem;margin-bottom:8px;">
+          ✨ กำลังหมุนสุ่มพร้อมหน้าจอหลัก...
+        </div>
+        <img id="remoteSpinAvatar" class="remote-spin-avatar" src="/static/default-avatar.svg" onerror="this.src='/static/default-avatar.svg'" alt="Candidate" />
+        <div id="remoteSpinName" class="remote-spin-name">...</div>
+        <div id="remoteSpinRole" class="remote-spin-role">...</div>
+      </div>
+
+      <!-- Winner result on mobile -->
+      <div id="remoteWinnerWrap" class="hidden" style="width:100%;">
+        <div style="font-size:1.4rem;font-weight:900;color:#ffd700;margin-bottom:8px;">🎉 CONGRATULATIONS!</div>
+        <div id="remoteWinnerPrize" class="remote-prize-pill">🎁 รางวัล</div>
+        <div id="remoteWinnerHint" class="hidden" style="font-size:0.82rem;color:#cbd5e1;margin-bottom:6px;">
+          แตะเลือกผู้ที่ไม่อยู่ในงาน หากต้องการจับใหม่เฉพาะคนที่ขาด
+        </div>
+        <div id="remoteWinnerList" style="display:flex;flex-direction:column;gap:8px;max-height:42vh;overflow-y:auto;margin:10px 0 16px;"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+          <button id="remoteRedrawBtn" type="button" class="btn btn-red" style="width:100%;max-width:320px;" onclick="remoteAbsentRedraw()">
+            🔄 ไม่อยู่ / จับใหม่
+          </button>
+          <button type="button" class="btn btn-gold" style="width:100%;max-width:320px;" onclick="closeRemoteWinner()">
+            🎲 ถัดไป / สุ่มรอบถัดไป
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remote QR Code Modal -->
+  <div id="remoteQrModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:440px;text-align:center;">
+      <div class="modal-header">
+        <h3 class="modal-title">📱 สแกนเพื่อกดสุ่มผ่านมือถือ</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('remoteQrModal')">✕</button>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.9rem;margin-bottom:14px;line-height:1.5;">
+        ให้ผู้บริหารหรือผู้สุ่มสแกน QR Code ด้านล่างด้วยมือถือ เพื่อเปิดหน้าปุ่มกดสุ่มแบบเรียลไทม์ (จอใหญ่จะหมุนพร้อมกันทันทีที่กด)
+      </p>
+      <div style="background:#ffffff;display:inline-block;padding:12px;border-radius:16px;border:2px solid var(--gold);margin-bottom:14px;">
+        <img id="remoteQrImage" src="" alt="Remote QR Code" style="width:220px;height:220px;display:block;" />
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input id="remoteShareUrl" class="input" type="text" readonly style="flex:1;font-size:0.85rem;" />
+        <button type="button" class="btn btn-gold btn-sm" onclick="copyRemoteUrl()">📋 คัดลอก</button>
+      </div>
+      <div style="font-size:0.8rem;color:var(--text-muted);">
+        * เมื่อมือถือเปิดหน้านี้แล้ว หน้าจอโปรเจกเตอร์จะเปลี่ยนจาก "กำลังรอผู้สุ่ม..." เป็น "พร้อมสำหรับการสุ่มแล้ว" อัตโนมัติ
+      </div>
+    </div>
+  </div>
+
+    <!-- Lens-style QR Camera Scanner Modal -->
+  <div id="qrScannerModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:420px;text-align:center;">
+      <div class="modal-header">
+        <h3 class="modal-title">📷 สแกน QR Code (Camera Lens)</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeQrScannerModal()">✕</button>
+      </div>
+      <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:12px;">
+        ส่องกล้องไปที่ QR Code บนหน้าจอโปรเจกเตอร์เพื่อเปิดหน้ากดสุ่มมือถือทันที
+      </p>
+      <div class="qr-scanner-box">
+        <video id="qrVideo" playsinline autoplay muted></video>
+        <div class="qr-viewfinder">
+          <span class="qr-corner tl"></span>
+          <span class="qr-corner tr"></span>
+          <span class="qr-corner bl"></span>
+          <span class="qr-corner br"></span>
+          <div class="qr-scan-line"></div>
+        </div>
+      </div>
+      <div id="qrScanStatus" style="font-size:0.9rem;font-weight:700;color:var(--gold-bright);margin-bottom:12px;">
+        ⏳ กำลังเปิดกล้อง...
+      </div>
+      <button type="button" class="btn btn-outline" style="width:100%;" onclick="closeQrScannerModal()">ปิดกล้อง</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
